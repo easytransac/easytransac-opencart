@@ -52,6 +52,7 @@ final class Settings
         'ca_bundle' => '',
         'debug' => 0,
         'sort_order' => 1,
+        'secret' => '',
     ];
 
     /** @var callable */

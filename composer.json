@@ -1,0 +1,9 @@
+{
+    "name": "easytransac/opencart-common",
+    "description": "EasyTransac payment logic shared by the OpenCart 3 and 4 extensions",
+    "type": "library",
+    "version": "1.0.0",
+    "license": "GPL-3.0-or-later",
+    "require": {"php": ">=7.4", "easytransac/commerce-core": "*"},
+    "autoload": {"psr-4": {"EasyTransac\\OpenCart\\": "src/"}}
+}

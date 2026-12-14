@@ -1,0 +1,13 @@
+{{ header }}
+<div id="checkout-easytransac" class="container">
+  <div class="row">{{ column_left }}
+    <div id="content" class="col">{{ content_top }}
+      <h1>{{ heading_title }}</h1>
+      <div id="easytransac-dropin" data-token="{{ token }}" data-return="{{ return }}"></div>
+      <div class="alert alert-danger easytransac-dropin-error" hidden>{{ error_refused }}</div>
+      <p class="mt-3"><a href="{{ checkout }}">{{ text_other_method }}</a></p>
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+<script src="{{ script }}"></script>
+{{ footer }}

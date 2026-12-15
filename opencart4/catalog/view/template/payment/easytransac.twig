@@ -1,0 +1,53 @@
+<form id="form-easytransac">
+  <fieldset class="mb-3">
+    <legend class="d-flex align-items-center gap-2 fs-5"><img src="{{ logo }}" alt="" width="40" height="26"> {{ title }}</legend>
+    {% if schedule %}<p class="easytransac-schedule mb-1"><strong>{{ schedule }}</strong></p>{% endif %}
+    {% if text_info %}<p class="text-muted mb-0"><i class="fa-solid fa-lock"></i> {{ text_info }}</p>{% endif %}
+  </fieldset>
+  {% if cards %}
+    <fieldset class="mb-3">
+      <legend class="fs-6">{{ text_saved_cards }}</legend>
+      {% for card in cards %}
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="alias" id="et-card-{{ loop.index }}" value="{{ card.alias }}"{% if loop.first %} checked{% endif %}>
+          <label class="form-check-label" for="et-card-{{ loop.index }}">{{ card.type }} {{ card.number }} ({{ card.month }}/{{ card.year }})</label>
+        </div>
+      {% endfor %}
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="alias" id="et-card-new" value="">
+        <label class="form-check-label" for="et-card-new">{{ text_new_card }}</label>
+      </div>
+      <div class="mt-2" id="et-cvv-group">
+        <label class="form-label" for="et-cvv">{{ entry_cvv }}</label>
+        <input class="form-control" style="max-width:8em" type="text" name="cvv" id="et-cvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4">
+      </div>
+    </fieldset>
+  {% endif %}
+  <div class="text-end">
+    <button type="button" id="button-confirm" class="btn btn-primary">{{ button_confirm }}</button>
+  </div>
+</form>
+<script type="text/javascript"><!--
+$('#form-easytransac input[name=alias]').on('change', function () {
+    $('#et-cvv-group').toggle(this.value !== '');
+});
+$('#button-confirm').on('click', function () {
+    var element = this;
+    $.ajax({
+        url: '{{ confirm|raw }}',
+        type: 'post',
+        data: $('#form-easytransac').serialize(),
+        dataType: 'json',
+        beforeSend: function () { $(element).button('loading'); },
+        complete: function () { $(element).button('reset'); },
+        success: function (json) {
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + $('<div>').text(json['error']).html() + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+        }
+    });
+});
+//--></script>

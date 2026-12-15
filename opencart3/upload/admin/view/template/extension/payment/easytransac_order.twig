@@ -1,0 +1,53 @@
+<div class="panel panel-default" id="easytransac-panel">
+  <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-credit-card"></i> EasyTransac{% if et.environment == 'sandbox' %} <span class="label label-warning">sandbox</span>{% endif %}</h3></div>
+  <div class="panel-body">
+    <div id="easytransac-alert"></div>
+    <dl class="dl-horizontal">
+      <dt>{{ text_transaction }}</dt><dd>{{ et.tid ?: '-' }}</dd>
+      <dt>{{ text_payment }}</dt><dd>{{ attribute(_context, 'text_method_' ~ et.method) ?? et.method }}{% if et.plan_kind == 'installments' %}, {{ text_plan_installments|format(et.installments) }} ({{ et.charges }}/{{ et.installments }} {{ text_charges }}{% if et.plan_stopped %}, {{ text_stopped }}{% endif %}){% elseif et.plan_kind == 'subscription' %}, {{ text_plan_subscription }} ({{ et.charges }} {{ text_charges }}{% if et.plan_stopped %}, {{ text_stopped }}{% endif %}){% endif %}</dd>
+      <dt>{{ text_status }}</dt><dd>{{ attribute(_context, 'text_status_' ~ et.status) ?? et.status }}</dd>
+      <dt>{{ text_refundable }}</dt><dd>{{ et.paid }} {{ et.currency }}</dd>
+      <dt>{{ text_refunded }}</dt><dd>{{ et.refunded }} {{ et.currency }}</dd>
+    </dl>
+    <div class="form-inline">
+      {% if et.can_refund %}
+        <form class="easytransac-action form-group" data-confirm="{{ text_confirm_refund }}">
+          <input type="hidden" name="easytransac_action" value="refund">
+          <div class="input-group"><input type="text" name="amount" value="{{ et.refundable }}" class="form-control"><span class="input-group-addon">{{ et.currency }}</span></div>
+          <button class="btn btn-primary" type="submit">{{ button_refund }}</button>
+        </form>
+      {% endif %}
+      <form class="easytransac-action form-group"><input type="hidden" name="easytransac_action" value="refresh"><button class="btn btn-default" type="submit">{{ button_refresh }}</button></form>
+      {% if et.can_stop %}
+        <form class="easytransac-action form-group" data-confirm="{{ text_confirm_stop }}"><input type="hidden" name="easytransac_action" value="stop"><button class="btn btn-outline-danger" type="submit">{{ button_stop }}</button></form>
+      {% endif %}
+    </div>
+    {% if history %}
+      <table class="table table-condensed"><tbody>
+        {% for h in history %}<tr><td style="white-space:nowrap">{{ h.date_added }}</td><td>{{ h.comment }}</td></tr>{% endfor %}
+      </tbody></table>
+    {% endif %}
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#easytransac-panel .easytransac-action').on('submit', function (e) {
+    e.preventDefault();
+    var form = this;
+    if ($(form).data('confirm') && !confirm($(form).data('confirm'))) {
+        return;
+    }
+    $.ajax({
+        url: '{{ action|raw }}',
+        type: 'post',
+        data: $(form).serialize(),
+        dataType: 'json',
+        success: function (json) {
+            var text = $('<div>').text(json['error'] || json['success']).html();
+            $('#easytransac-alert').html('<div class="alert alert-' + (json['error'] ? 'danger' : 'success') + '">' + text + '</div>');
+            if (json['success']) {
+                setTimeout(function () { location.reload(); }, 800);
+            }
+        }
+    });
+});
+//--></script>

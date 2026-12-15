@@ -63,16 +63,17 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/easytransac/easytransac-ecommerce-php.git",
-                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a"
+                "reference": "feeaf25d1591e8aa073eab699bdd2ae3f075595c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/easytransac/easytransac-ecommerce-php/zipball/300801b916a221197ce7e6006c2910135f4ecc0a",
-                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a",
+                "url": "https://api.github.com/repos/easytransac/easytransac-ecommerce-php/zipball/feeaf25d1591e8aa073eab699bdd2ae3f075595c",
+                "reference": "feeaf25d1591e8aa073eab699bdd2ae3f075595c",
                 "shasum": ""
             },
             "require": {
                 "easytransac/easytransac-sdk-php": "^2.4.0",
+                "ext-mbstring": "*",
                 "php": ">=7.4"
             },
             "require-dev": {
@@ -107,7 +108,7 @@
                 "source": "https://github.com/easytransac/easytransac-ecommerce-php/tree/main",
                 "issues": "https://github.com/easytransac/easytransac-ecommerce-php/issues"
             },
-            "time": "2026-12-15T11:43:10+00:00"
+            "time": "2026-12-15T13:34:24+00:00"
         },
         {
             "name": "easytransac/opencart-common",

@@ -98,7 +98,7 @@
             "dist": {
                 "type": "path",
                 "url": "../opencart-common",
-                "reference": "8bdcb3d293cd4d565b6ca6ac172fbcc009b77fdf"
+                "reference": "9fb4bfca5cb27690860386780b15aa84820d1b31"
             },
             "require": {
                 "easytransac/commerce-core": "*",

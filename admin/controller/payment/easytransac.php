@@ -12,12 +12,17 @@ use EasyTransac\OpenCart4\Platform;
  * Settings, installation and order panel of EasyTransac.
  */
 class Easytransac extends \Opencart\System\Engine\Controller {
+	private const VERSION = '2.0.0';
 	private const KEYS = ['card_key', 'sepa_key', 'pbb_key'];
 
 	public function index(): void {
 		$this->load->language('extension/easytransac_oc4/payment/easytransac');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+
+		if ($this->user->hasPermission('modify', 'extension/easytransac_oc4/payment/easytransac')) {
+			$this->upgrade();
+		}
 
 		$token = 'user_token=' . $this->session->data['user_token'];
 
@@ -46,7 +51,7 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 
 		$data['installment_counts'] = $settings->installmentCounts();
 		$data['notify_url'] = HTTP_CATALOG . 'index.php?route=' . Platform::ROUTE . '.notify';
-		$data['version'] = '2.0.0';
+		$data['version'] = self::VERSION;
 
 		$this->load->model('localisation/order_status');
 
@@ -102,6 +107,7 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 		$values['payment_easytransac_environment'] = $values['payment_easytransac_environment'] === 'sandbox' ? 'sandbox' : 'production';
 		$values['payment_easytransac_integration'] = $values['payment_easytransac_integration'] === 'dropin' ? 'dropin' : 'redirect';
 		$values['payment_easytransac_secret'] = (string)$current->get('secret') ?: bin2hex(random_bytes(16));
+		$values['payment_easytransac_version'] = self::VERSION;
 
 		if (!$json) {
 			$this->load->model('setting/setting');
@@ -180,20 +186,25 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 	}
 
 	public function install(): void {
-		if (!$this->user->hasPermission('modify', 'extension/payment')) {
-			return;
+		if ($this->user->hasPermission('modify', 'extension/payment')) {
+			$this->upgrade();
 		}
+	}
 
-		foreach (PaymentStore::schema() as $sql) {
-			$this->db->query($sql);
-		}
-
+	/**
+	 * Schema, settings migration from 1.x and removal of the 1.x events. Idempotent: also run from the settings page.
+	 */
+	private function upgrade(): void {
 		$this->load->model('setting/setting');
 		$old = $this->model_setting_setting->getSetting('payment_easytransac');
 
+		if (($old['payment_easytransac_version'] ?? '') === self::VERSION) {
+			return;
+		}
+
+		(new PaymentStore($this->db))->migrate();
+
 		if ($old && !isset($old['payment_easytransac_card_key'])) {
-			// Update from extension 1.x
-			(new PaymentStore($this->db))->migrate();
 			$values = Settings::migrate($old);
 		} else {
 			$values = [];
@@ -206,9 +217,9 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 			$values['payment_easytransac_secret'] = bin2hex(random_bytes(16));
 		}
 
+		$values['payment_easytransac_version'] = self::VERSION;
 		$this->model_setting_setting->editSetting('payment_easytransac', $values);
 
-		// Events of extension 1.x
 		$this->load->model('setting/event');
 		foreach (['easytransac_oc4_order_info_after', 'easytransac_oc4_product_add_after', 'easytransac_oc4_product_delete_before', 'easytransac_oc4_product_edit_after', 'easytransac_oc4_product_form_after'] as $code) {
 			$this->model_setting_event->deleteEventByCode($code);

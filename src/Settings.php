@@ -58,13 +58,30 @@ final class Settings
     /** @var callable */
     private $reader;
 
+    /** @var array|null Settings of extension 1.x, converted, until the settings page is opened */
+    private $legacy;
+
     public function __construct(callable $reader)
     {
         $this->reader = $reader;
+        if (($this->reader)(self::PREFIX . 'card_key') === null && ($this->reader)(self::PREFIX . 'card_api_key_live') !== null) {
+            $old = [];
+            foreach (self::LEGACY_KEYS as $key) {
+                $old[self::PREFIX . $key] = ($this->reader)(self::PREFIX . $key);
+            }
+            $this->legacy = self::migrate(array_filter($old, function ($value) {
+                return $value !== null;
+            }));
+            // Notifications of payments started with 1.x are still checked; the checkout waits for the settings page.
+            $this->legacy[self::PREFIX . 'status'] = 0;
+        }
     }
 
     public function get(string $key)
     {
+        if ($this->legacy !== null) {
+            return $this->legacy[self::PREFIX . $key] ?? (self::DEFAULTS[$key] ?? null);
+        }
         $value = ($this->reader)(self::PREFIX . $key);
 
         return $value === null ? (self::DEFAULTS[$key] ?? null) : $value;
@@ -136,6 +153,10 @@ final class Settings
     /**
      * Settings of extension 1.x mapped to this version. The environment of 1.x only applied to the Drop-in.
      */
+    private const LEGACY_KEYS = ['status', 'card_environment', 'card_integration', 'card_api_key_test', 'card_api_key_live', 'sepa_api_key_live',
+        'pbb_api_key_live', 'enable_card', 'enable_sepa', 'enable_pbb', 'apple_pay', 'google_pay', 'one_click', 'debug', 'sort_order',
+        'approved_status_id', 'order_status_id', 'failed_status_id', 'canceled_status_id', 'refunded_status_id'];
+
     public static function migrate(array $old): array
     {
         $new = [];

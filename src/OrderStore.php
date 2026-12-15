@@ -73,6 +73,30 @@ final class OrderStore implements OrderStoreInterface
         $amount = $decision->amountCents !== null ? $decision->amountCents : $event->amountCents;
         $current = (int) $order['order_status_id'];
         $label = $event->tid . ($amount !== null ? ', ' . Money::toDecimal((int) $amount) . ' ' . $view->currency : '');
+        $settles = in_array($decision->action, [Decision::MARK_PAID, Decision::MARK_PENDING, Decision::REVIEW], true);
+
+        if (!self::isOurs($order)) {
+            // The customer chose another payment method after starting this payment: the order status is left alone.
+            if ($settles) {
+                $this->payments->update($orderId, ['tid' => $event->tid, 'status' => 'review']);
+                $this->backend->addHistory($orderId, $current, 'EasyTransac, to review: payment received while the order uses another payment method (' . $label . ')');
+            } elseif ($decision->action !== Decision::NOTE) {
+                $this->backend->addHistory($orderId, $current, 'EasyTransac: ' . $decision->action . ' for a payment the order no longer uses (' . $label . ')');
+            }
+            $this->payments->markApplied($orderId, $decision->idempotencyKey);
+
+            return;
+        }
+
+        if ($settles && $decision->action !== Decision::REVIEW && (self::amountCents($order) !== (int) $row['amount_cents'] || (string) $order['currency_code'] !== (string) $row['currency'])) {
+            // The order was edited (cart changed) after its payment page was created.
+            $this->payments->update($orderId, ['tid' => $event->tid, 'status' => 'review']);
+            $this->backend->addHistory($orderId, (int) $this->settings->get('review_status_id'), 'EasyTransac, to review: the order total changed after the payment started, '
+                . Money::toDecimal((int) $row['amount_cents']) . ' ' . $row['currency'] . ' requested for ' . Money::toDecimal(self::amountCents($order)) . ' ' . $order['currency_code'] . ' (' . $label . ')');
+            $this->payments->markApplied($orderId, $decision->idempotencyKey);
+
+            return;
+        }
 
         switch ($decision->action) {
             case Decision::MARK_PENDING:
@@ -167,6 +191,14 @@ final class OrderStore implements OrderStoreInterface
             || in_array($status, array_map('intval', (array) $this->backend->setting('config_processing_status')), true) && $status !== (int) $this->settings->get('pending_status_id');
 
         return $this->payments->adopt((int) $order['order_id'], $this->amountCents($order), (string) $order['currency_code'], $status === 0 ? 'awaiting' : ($paid ? 'paid' : 'awaiting'));
+    }
+
+    /** Whether the order still uses EasyTransac as payment method */
+    public static function isOurs(array $order): bool
+    {
+        $code = (string) ($order['payment_code'] ?? '');
+
+        return $code === 'easytransac' || strpos($code, 'easytransac.') === 0;
     }
 
     /** Order total in the order currency */

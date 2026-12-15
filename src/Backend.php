@@ -16,4 +16,12 @@ interface Backend
     public function setting(string $key);
 
     public function db();
+
+    /**
+     * Re-reads the transaction and applies it as a notification would. The admin asks the shop front over HTTP,
+     * so that order statuses change through the regular order history (stock, vouchers, e-mails).
+     *
+     * @return string|null Error message, null on success
+     */
+    public function sync(int $orderId): ?string;
 }

@@ -86,6 +86,10 @@ final class Flow
     public function start(array $order, string $option, array $urls, string $language, array $savedCard = []): array
     {
         $orderId = (int) $order['order_id'];
+        // An order already confirmed (paid, awaiting collection, other method) is never paid again.
+        if ((int) $order['order_status_id'] > 0) {
+            return ['error' => 'order'];
+        }
         $options = $this->options((string) $order['currency_code'], round((float) $order['total'] * (float) $order['currency_value'], 2));
         if (!isset($options[$option])) {
             return ['error' => 'unavailable'];
@@ -127,7 +131,19 @@ final class Flow
             $request->clientId = $this->store->payments()->clientId($customerId);
         }
 
-        $this->store->payments()->start($orderId, $method, $count > 0 ? 'installments:' . $count : 'single', $request->amountCents, $request->expectedFirstChargeCents(), $request->currency);
+        $payments = $this->store->payments();
+        if (!$payments->lock((string) $orderId)) {
+            return ['error' => 'unavailable'];
+        }
+        try {
+            $row = $payments->get($orderId);
+            if ($row !== null && in_array($row['status'], ['paid', 'pending', 'review', 'refunded'], true)) {
+                return ['error' => 'order'];
+            }
+            $payments->start($orderId, $method, $count > 0 ? 'installments:' . $count : 'single', $request->amountCents, $request->expectedFirstChargeCents(), $request->currency);
+        } finally {
+            $payments->unlock((string) $orderId);
+        }
         $gateway = $this->settings->gateway($method);
 
         if (!empty($savedCard['alias'])) {
@@ -307,6 +323,13 @@ final class Flow
             return 'No EasyTransac transaction for this order';
         }
         $summary = $this->summary($orderId);
+        if ($summary['plan_kind'] !== 'single' && !$row['plan_stopped'] && $cents >= Money::toCents($summary['refundable'])) {
+            // Refunding everything collected so far: the next scheduled payments are stopped first.
+            $error = $this->stopPlan($orderId);
+            if ($error !== null) {
+                return $error;
+            }
+        }
         $gateway = $this->settings->gateway((string) $row['operation_type']);
         try {
             $result = (new RefundService($gateway))->refund((string) $row['tid'], $cents, Money::toCents($summary['paid']), (int) $row['refunded_cents']);
@@ -316,9 +339,9 @@ final class Flow
         if (!$result->success) {
             return $result->transportError ? 'No answer from EasyTransac: check the transaction before trying again' : 'Refused by EasyTransac: ' . $result->errorMessage;
         }
-        $this->refresh($orderId);
+        $error = $this->backend->sync($orderId);
 
-        return null;
+        return $error === null ? null : 'Refunded at EasyTransac. ' . $error;
     }
 
     public function refresh(int $orderId): void
@@ -359,6 +382,48 @@ final class Flow
     /** Proof that a return link was built by the shop for this order */
     public static function orderKey(int $orderId, string $secret): string
     {
+        if ($secret === '') {
+            // Never matches: no return link before the settings page has created the secret.
+            return bin2hex(random_bytes(16));
+        }
+
         return substr(hash_hmac('sha256', 'easytransac-return-' . $orderId, $secret), 0, 32);
+    }
+
+    /** Signature of an admin request to apply the transaction of an order from the shop front */
+    public static function syncSignature(int $orderId, int $time, string $secret): string
+    {
+        return hash_hmac('sha256', 'easytransac-sync-' . $orderId . '-' . $time, $secret);
+    }
+
+    public static function validSync(int $orderId, int $time, string $signature, string $secret): bool
+    {
+        return $secret !== '' && abs(time() - $time) <= 300 && hash_equals(self::syncSignature($orderId, $time, $secret), $signature);
+    }
+
+    /**
+     * Admin side of Backend::sync(): asks the shop front to re-read and apply the transaction.
+     *
+     * @return string|null Error message, null on success
+     */
+    public static function requestSync(string $catalogUrl, string $route, int $orderId, string $secret): ?string
+    {
+        $time = time();
+        $ch = curl_init(rtrim($catalogUrl, '/') . '/index.php?route=' . $route);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query(['order_id' => $orderId, 'time' => $time, 'signature' => self::syncSignature($orderId, $time, $secret)]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_FOLLOWLOCATION => false,
+        ]);
+        $body = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        $json = is_string($body) ? json_decode($body, true) : null;
+
+        return $code === 200 && is_array($json) && !empty($json['success'])
+            ? null
+            : 'The shop could not be reached to update the order: its status will follow the EasyTransac notification.';
     }
 }

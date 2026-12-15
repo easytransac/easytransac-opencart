@@ -65,6 +65,27 @@ final class PaymentStore
         }
     }
 
+    /**
+     * Order status for payments to check by hand (amount, currency or order changed), distinct from "Pending":
+     * found by name or created in every language.
+     */
+    public function reviewStatusId(): int
+    {
+        $p = DB_PREFIX;
+        $names = ['fr' => 'À vérifier (EasyTransac)', '' => 'To review (EasyTransac)'];
+        $found = $this->db->query("SELECT `order_status_id` FROM `{$p}order_status` WHERE `name` IN ('" . implode("', '", array_map([$this->db, 'escape'], $names)) . "') ORDER BY `order_status_id` LIMIT 1")->row;
+        if ($found) {
+            return (int) $found['order_status_id'];
+        }
+        $id = (int) $this->db->query("SELECT MAX(`order_status_id`) AS m FROM `{$p}order_status`")->row['m'] + 1;
+        foreach ($this->db->query("SELECT `language_id`, `code` FROM `{$p}language`")->rows as $language) {
+            $name = strpos((string) $language['code'], 'fr') === 0 ? $names['fr'] : $names[''];
+            $this->db->query("INSERT INTO `{$p}order_status` SET `order_status_id` = " . $id . ', `language_id` = ' . (int) $language['language_id'] . ", `name` = '" . $this->db->escape($name) . "'");
+        }
+
+        return $id;
+    }
+
     public function get(int $orderId): ?array
     {
         $row = $this->db->query('SELECT * FROM `' . DB_PREFIX . 'easytransac_payment` WHERE `order_id` = ' . $orderId)->row;
@@ -75,7 +96,7 @@ final class PaymentStore
     public function start(int $orderId, string $operationType, string $plan, int $amountCents, int $expectedCents, string $currency): void
     {
         $existing = $this->get($orderId);
-        if ($existing !== null && in_array($existing['status'], ['paid', 'pending', 'refunded'], true)) {
+        if ($existing !== null && in_array($existing['status'], ['paid', 'pending', 'review', 'refunded'], true)) {
             return;
         }
         $now = date('Y-m-d H:i:s');

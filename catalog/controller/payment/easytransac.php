@@ -29,14 +29,19 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 
 		if (str_starts_with($option, 'installments')) {
 			$count = (int)substr($option, 12);
-			$total = (float)$this->currency->format($this->cart->getTotal(), $this->session->data['currency'], 0.0, false);
+			$order = $platform->order((int)($this->session->data['order_id'] ?? 0));
+			$total = $order ? round((float)$order['total'] * (float)$order['currency_value'], 2) : (float)$this->currency->format($this->cart->getTotal(), $this->session->data['currency'], 0.0, false);
 			$schedule = \EasyTransac\OpenCart\Flow::schedule($total, $count);
 			$data['schedule'] = sprintf($this->language->get('text_schedule'), $this->currency->format((float)$schedule['first'], $this->session->data['currency'], 1.0), $count - 1, $this->currency->format((float)$schedule['next'], $this->session->data['currency'], 1.0));
 		} else {
 			$data['schedule'] = '';
 		}
 
-		$data['text_info'] = $this->language->get('text_info_' . (str_starts_with($option, 'installments') ? 'card' : $option));
+		$installments = str_starts_with($option, 'installments');
+		$data['text_info'] = $this->language->get('text_info_' . ($installments ? 'card' : $option));
+		$data['title'] = $installments ? sprintf($this->language->get('text_installments'), (int)substr($option, 12)) : $this->language->get('text_' . $option);
+		$logos = ['sepa' => 'sepa', 'pbb' => 'bank'];
+		$data['logo'] = 'extension/easytransac_oc4/catalog/view/image/payment/easytransac/' . ($logos[$option] ?? 'card') . '.svg';
 
 		return $this->load->view('extension/easytransac_oc4/payment/easytransac', $data);
 	}
@@ -72,6 +77,10 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 
 			if (isset($result['error'])) {
 				$json['error'] = $this->language->get('error_' . $result['error']);
+				if ($result['error'] === 'order') {
+					// Order already confirmed: the next checkout creates a new one.
+					unset($this->session->data['order_id']);
+				}
 			} elseif (isset($result['dropin'])) {
 				$json['redirect'] = $this->url->link(Platform::ROUTE . '.dropin', 'order_id=' . $order_id . '&key=' . $key, true);
 				$this->session->data['easytransac_dropin'] = $result['dropin'] + ['order_id' => $order_id];
@@ -200,5 +209,21 @@ class Easytransac extends \Opencart\System\Engine\Controller {
 		$key = (string)($this->request->get['key'] ?? '');
 
 		return $order_id > 0 && hash_equals((new Platform($this->registry, false))->orderKey($order_id), $key) ? $order_id : 0;
+	}
+
+	/**
+	 * Admin request (signed with the shop secret) to re-read and apply the transaction of an order.
+	 */
+	public function sync(): void {
+		$platform = new Platform($this->registry, false);
+		$order_id = (int)($this->request->post['order_id'] ?? 0);
+		$valid = $this->request->server['REQUEST_METHOD'] === 'POST' && \EasyTransac\OpenCart\Flow::validSync($order_id, (int)($this->request->post['time'] ?? 0), (string)($this->request->post['signature'] ?? ''), (string)$platform->settings()->get('secret'));
+
+		if ($valid) {
+			$platform->sync($order_id);
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($valid ? ['success' => 1] : ['error' => 'forbidden']));
 	}
 }

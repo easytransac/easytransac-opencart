@@ -1,6 +1,9 @@
 <form id="form-easytransac">
-  {% if text_info %}<p>{{ text_info }}</p>{% endif %}
-  {% if schedule %}<p class="easytransac-schedule">{{ schedule }}</p>{% endif %}
+  <fieldset class="mb-3">
+    <legend class="d-flex align-items-center gap-2 fs-5"><img src="{{ logo }}" alt="" width="40" height="26"> {{ title }}</legend>
+    {% if schedule %}<p class="easytransac-schedule mb-1"><strong>{{ schedule }}</strong></p>{% endif %}
+    {% if text_info %}<p class="text-muted mb-0"><i class="fa-solid fa-lock"></i> {{ text_info }}</p>{% endif %}
+  </fieldset>
   {% if cards %}
     <fieldset class="mb-3">
       <legend class="fs-6">{{ text_saved_cards }}</legend>

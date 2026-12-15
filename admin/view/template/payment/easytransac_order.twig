@@ -4,8 +4,8 @@
     <div id="easytransac-alert"></div>
     <dl class="row mb-2">
       <dt class="col-sm-4">{{ text_transaction }}</dt><dd class="col-sm-8">{{ et.tid ?: '-' }}</dd>
-      <dt class="col-sm-4">{{ text_payment }}</dt><dd class="col-sm-8">{{ et.method }}, {{ et.plan }}{% if et.plan != 'single' %} ({{ et.charges }} {{ text_charges }}{% if et.plan_stopped %}, {{ text_stopped }}{% endif %}){% endif %}</dd>
-      <dt class="col-sm-4">{{ text_status }}</dt><dd class="col-sm-8">{{ et.status }}</dd>
+      <dt class="col-sm-4">{{ text_payment }}</dt><dd class="col-sm-8">{{ attribute(_context, 'text_method_' ~ et.method) ?? et.method }}{% if et.plan_kind == 'installments' %}, {{ text_plan_installments|format(et.installments) }} ({{ et.charges }}/{{ et.installments }} {{ text_charges }}{% if et.plan_stopped %}, {{ text_stopped }}{% endif %}){% elseif et.plan_kind == 'subscription' %}, {{ text_plan_subscription }} ({{ et.charges }} {{ text_charges }}{% if et.plan_stopped %}, {{ text_stopped }}{% endif %}){% endif %}</dd>
+      <dt class="col-sm-4">{{ text_status }}</dt><dd class="col-sm-8">{{ attribute(_context, 'text_status_' ~ et.status) ?? et.status }}</dd>
       <dt class="col-sm-4">{{ text_refundable }}</dt><dd class="col-sm-8">{{ et.paid }} {{ et.currency }}</dd>
       <dt class="col-sm-4">{{ text_refunded }}</dt><dd class="col-sm-8">{{ et.refunded }} {{ et.currency }}</dd>
     </dl>

@@ -18,7 +18,13 @@ class Easytransac extends \Opencart\System\Engine\Model {
 		}
 
 		$currency = (string)($this->session->data['currency'] ?? $this->config->get('config_currency'));
-		$total = $this->currency->format($this->cart->getTotal(), $currency, 0.0, false);
+		// Order total with shipping, taxes and discounts, as the payment will be requested
+		$this->load->model('checkout/cart');
+		$totals = [];
+		$taxes = $this->cart->getTaxes();
+		$grand = 0.0;
+		($this->model_checkout_cart->getTotals)($totals, $taxes, $grand);
+		$total = $this->currency->format($grand, $currency, 0.0, false);
 		$options = (new Platform($this->registry, false))->flow()->options($currency, (float)$total);
 
 		$option_data = [];

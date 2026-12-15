@@ -1,0 +1,34 @@
+{
+    "name": "easytransac/opencart3",
+    "description": "EasyTransac payment extension for OpenCart 3",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "easytransac/opencart-common": "*",
+        "easytransac/commerce-core": "*"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../opencart-common",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "path",
+            "url": "../core",
+            "options": {
+                "symlink": false
+            }
+        }
+    ],
+    "config": {
+        "vendor-dir": "upload/system/library/easytransac/vendor",
+        "platform": {
+            "php": "7.4.33"
+        },
+        "optimize-autoloader": true
+    }
+}

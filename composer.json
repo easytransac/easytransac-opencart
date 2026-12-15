@@ -5,13 +5,32 @@
     "license": "GPL-3.0-or-later",
     "require": {
         "php": ">=8.0",
-        "easytransac/opencart-common": "*",
-        "easytransac/commerce-core": "*"
+        "easytransac/ecommerce-php": "dev-main",
+        "easytransac/opencart-common": "*"
     },
-    "autoload": {"psr-4": {"EasyTransac\\OpenCart4\\": "system/library/"}},
+    "autoload": {
+        "psr-4": {
+            "EasyTransac\\OpenCart4\\": "system/library/"
+        }
+    },
     "repositories": [
-        {"type": "path", "url": "../opencart-common", "options": {"symlink": false}},
-        {"type": "path", "url": "../core", "options": {"symlink": false}}
+        {
+            "type": "path",
+            "url": "../common",
+            "options": {
+                "symlink": false
+            }
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/easytransac/easytransac-ecommerce-php"
+        }
     ],
-    "config": {"vendor-dir": "system/vendor", "platform": {"php": "8.0.30"}, "optimize-autoloader": true}
+    "config": {
+        "vendor-dir": "system/vendor",
+        "platform": {
+            "php": "8.0.30"
+        },
+        "optimize-autoloader": true
+    }
 }

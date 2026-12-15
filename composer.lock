@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../core",
-                "reference": "032a92e53c0f97aae7898567965694d62b52c2da"
+                "reference": "cfdb571e6adb97f5087d0c0169c04f0ef267ca2f"
             },
             "require": {
                 "easytransac/easytransac-sdk-php": "^2.4.0",
@@ -98,7 +98,7 @@
             "dist": {
                 "type": "path",
                 "url": "../opencart-common",
-                "reference": "951195bf32e7c20788fcfa0c938a80049f5ce617"
+                "reference": "cdcc337a37429c8dc0b362081d465c6cc8ba8713"
             },
             "require": {
                 "easytransac/commerce-core": "*",

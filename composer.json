@@ -5,23 +5,20 @@
     "license": "GPL-3.0-or-later",
     "require": {
         "php": ">=7.4",
-        "easytransac/opencart-common": "*",
-        "easytransac/commerce-core": "*"
+        "easytransac/ecommerce-php": "dev-main",
+        "easytransac/opencart-common": "*"
     },
     "repositories": [
         {
             "type": "path",
-            "url": "../opencart-common",
+            "url": "../common",
             "options": {
                 "symlink": false
             }
         },
         {
-            "type": "path",
-            "url": "../core",
-            "options": {
-                "symlink": false
-            }
+            "type": "vcs",
+            "url": "https://github.com/easytransac/easytransac-ecommerce-php"
         }
     ],
     "config": {

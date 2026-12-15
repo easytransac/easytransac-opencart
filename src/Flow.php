@@ -284,6 +284,8 @@ final class Flow
             'tid' => (string) $row['tid'],
             'method' => (string) $row['operation_type'],
             'plan' => (string) $row['plan'],
+            'plan_kind' => strpos((string) $row['plan'], 'installments:') === 0 ? 'installments' : ($row['plan'] === 'single' ? 'single' : 'subscription'),
+            'installments' => strpos((string) $row['plan'], 'installments:') === 0 ? (int) substr((string) $row['plan'], 13) : 0,
             'charges' => (int) $row['charges'],
             'plan_stopped' => (bool) $row['plan_stopped'],
             'status' => (string) $row['status'],

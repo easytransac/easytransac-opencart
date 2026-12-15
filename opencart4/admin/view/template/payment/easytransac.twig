@@ -1,0 +1,174 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }} {{ version }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}<li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_notify_url }}<br><code>{{ notify_url }}</code></div>
+    <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+      <div class="card mb-3">
+        <div class="card-header">{{ text_account }}</div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_status" value="0"/>
+              <input type="checkbox" name="payment_easytransac_status" value="1" id="input-status" class="form-check-input"{% if payment_easytransac_status %} checked{% endif %}/>
+            </div>{% if help_status is defined %}<div class="form-text">{{ help_status }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-environment">{{ entry_environment }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_environment" id="input-environment" class="form-select"><option value="production"{% if payment_easytransac_environment == 'production' %} selected{% endif %}>{{ text_production }}</option><option value="sandbox"{% if payment_easytransac_environment == 'sandbox' %} selected{% endif %}>{{ text_sandbox }}</option></select>{% if help_environment is defined %}<div class="form-text">{{ help_environment }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-card_key">{{ entry_card_key }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_card_key" value="" autocomplete="off" id="input-card_key" class="form-control" placeholder="{% if saved_card_key %}{{ saved_card_key }}{% endif %}"/>
+            <div id="error-card_key" class="invalid-feedback"></div><div class="form-text">{% if saved_card_key %}{{ text_key_saved }}{% else %}{{ text_key_missing }}{% endif %}</div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-sepa_key">{{ entry_sepa_key }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_sepa_key" value="" autocomplete="off" id="input-sepa_key" class="form-control" placeholder="{% if saved_sepa_key %}{{ saved_sepa_key }}{% endif %}"/>
+            <div id="error-sepa_key" class="invalid-feedback"></div><div class="form-text">{% if saved_sepa_key %}{{ text_key_saved }}{% else %}{{ text_key_missing }}{% endif %}</div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-pbb_key">{{ entry_pbb_key }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_pbb_key" value="" autocomplete="off" id="input-pbb_key" class="form-control" placeholder="{% if saved_pbb_key %}{{ saved_pbb_key }}{% endif %}"/>
+            <div id="error-pbb_key" class="invalid-feedback"></div><div class="form-text">{% if saved_pbb_key %}{{ text_key_saved }}{% else %}{{ text_key_missing }}{% endif %}</div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-account-currency">{{ entry_account_currency }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_account_currency" value="{{ payment_easytransac_account_currency }}" id="input-account-currency" class="form-control"/>
+            <div id="error-account-currency" class="invalid-feedback"></div>{% if help_account_currency is defined %}<div class="form-text">{{ help_account_currency }}</div>{% endif %}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header">{{ text_methods }}</div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-enable_card">{{ entry_enable_card }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_enable_card" value="0"/>
+              <input type="checkbox" name="payment_easytransac_enable_card" value="1" id="input-enable_card" class="form-check-input"{% if payment_easytransac_enable_card %} checked{% endif %}/>
+            </div>{% if help_enable_card is defined %}<div class="form-text">{{ help_enable_card }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-integration">{{ entry_integration }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_integration" id="input-integration" class="form-select"><option value="redirect"{% if payment_easytransac_integration == 'redirect' %} selected{% endif %}>{{ text_redirect_page }}</option><option value="dropin"{% if payment_easytransac_integration == 'dropin' %} selected{% endif %}>{{ text_dropin }}</option></select>{% if help_integration is defined %}<div class="form-text">{{ help_integration }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-apple_pay">{{ entry_apple_pay }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_apple_pay" value="0"/>
+              <input type="checkbox" name="payment_easytransac_apple_pay" value="1" id="input-apple_pay" class="form-check-input"{% if payment_easytransac_apple_pay %} checked{% endif %}/>
+            </div>{% if help_apple_pay is defined %}<div class="form-text">{{ help_apple_pay }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-google_pay">{{ entry_google_pay }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_google_pay" value="0"/>
+              <input type="checkbox" name="payment_easytransac_google_pay" value="1" id="input-google_pay" class="form-check-input"{% if payment_easytransac_google_pay %} checked{% endif %}/>
+            </div>{% if help_google_pay is defined %}<div class="form-text">{{ help_google_pay }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-one_click">{{ entry_one_click }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_one_click" value="0"/>
+              <input type="checkbox" name="payment_easytransac_one_click" value="1" id="input-one_click" class="form-check-input"{% if payment_easytransac_one_click %} checked{% endif %}/>
+            </div>{% if help_one_click is defined %}<div class="form-text">{{ help_one_click }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-enable_sepa">{{ entry_enable_sepa }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_enable_sepa" value="0"/>
+              <input type="checkbox" name="payment_easytransac_enable_sepa" value="1" id="input-enable_sepa" class="form-check-input"{% if payment_easytransac_enable_sepa %} checked{% endif %}/>
+            </div>{% if help_enable_sepa is defined %}<div class="form-text">{{ help_enable_sepa }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-enable_pbb">{{ entry_enable_pbb }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_enable_pbb" value="0"/>
+              <input type="checkbox" name="payment_easytransac_enable_pbb" value="1" id="input-enable_pbb" class="form-check-input"{% if payment_easytransac_enable_pbb %} checked{% endif %}/>
+            </div>{% if help_enable_pbb is defined %}<div class="form-text">{{ help_enable_pbb }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label">{{ entry_installments }}</label>
+            <div class="col-sm-9">{% for n in [2, 3, 4] %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="payment_easytransac_installments[]" value="{{ n }}" id="input-inst-{{ n }}"{% if n in installment_counts %} checked{% endif %}><label class="form-check-label" for="input-inst-{{ n }}">{{ n }}x</label></div>{% endfor %}<div class="form-text">{{ help_installments }}</div></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-installments-min">{{ entry_installments_min }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_installments_min" value="{{ payment_easytransac_installments_min }}" id="input-installments-min" class="form-control"/>
+            <div id="error-installments-min" class="invalid-feedback"></div>{% if help_installments_min is defined %}<div class="form-text">{{ help_installments_min }}</div>{% endif %}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header">{{ text_statuses }}</div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-approved_status_id">{{ entry_approved_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_approved_status_id" id="input-approved_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_approved_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-pending_status_id">{{ entry_pending_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_pending_status_id" id="input-pending_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_pending_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-failed_status_id">{{ entry_failed_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_failed_status_id" id="input-failed_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_failed_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-canceled_status_id">{{ entry_canceled_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_canceled_status_id" id="input-canceled_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_canceled_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-refunded_status_id">{{ entry_refunded_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_refunded_status_id" id="input-refunded_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_refunded_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-review_status_id">{{ entry_review_status_id }}</label>
+            <div class="col-sm-9"><select name="payment_easytransac_review_status_id" id="input-review_status_id" class="form-select">{% for s in order_statuses %}<option value="{{ s.order_status_id }}"{% if s.order_status_id == payment_easytransac_review_status_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header">{{ text_advanced }}</div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-trust_proxy">{{ entry_trust_proxy }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_trust_proxy" value="0"/>
+              <input type="checkbox" name="payment_easytransac_trust_proxy" value="1" id="input-trust_proxy" class="form-check-input"{% if payment_easytransac_trust_proxy %} checked{% endif %}/>
+            </div>{% if help_trust_proxy is defined %}<div class="form-text">{{ help_trust_proxy }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-ca-bundle">{{ entry_ca_bundle }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_ca_bundle" value="{{ payment_easytransac_ca_bundle }}" id="input-ca-bundle" class="form-control"/>
+            <div id="error-ca-bundle" class="invalid-feedback"></div>{% if help_ca_bundle is defined %}<div class="form-text">{{ help_ca_bundle }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-debug">{{ entry_debug }}</label>
+            <div class="col-sm-9"><div class="form-check form-switch form-switch-lg">
+              <input type="hidden" name="payment_easytransac_debug" value="0"/>
+              <input type="checkbox" name="payment_easytransac_debug" value="1" id="input-debug" class="form-check-input"{% if payment_easytransac_debug %} checked{% endif %}/>
+            </div>{% if help_debug is defined %}<div class="form-text">{{ help_debug }}</div>{% endif %}</div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-3 col-form-label" for="input-sort-order">{{ entry_sort_order }}</label>
+            <div class="col-sm-9"><input type="text" name="payment_easytransac_sort_order" value="{{ payment_easytransac_sort_order }}" id="input-sort-order" class="form-control"/>
+            <div id="error-sort-order" class="invalid-feedback"></div>{% if help_sort_order is defined %}<div class="form-text">{{ help_sort_order }}</div>{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{{ footer }}

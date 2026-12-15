@@ -1,0 +1,156 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "119872076e1d300bc3c9a1bf54f072d6",
+    "packages": [
+        {
+            "name": "easytransac/easytransac-sdk-php",
+            "version": "v2.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/easytransac/easytransac-sdk-php.git",
+                "reference": "5dc249cecfa32dadc2317f6be70e6da2f2d5ee81"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/easytransac/easytransac-sdk-php/zipball/5dc249cecfa32dadc2317f6be70e6da2f2d5ee81",
+                "reference": "5dc249cecfa32dadc2317f6be70e6da2f2d5ee81",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.6",
+                "squizlabs/php_codesniffer": "^3.7"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "EasyTransac\\": "sdk/EasyTransac/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Easytransac"
+                }
+            ],
+            "description": "Easytransac payment gateway PHP SDK",
+            "keywords": [
+                "api",
+                "easytransac",
+                "gateway",
+                "payment",
+                "php",
+                "sdk"
+            ],
+            "support": {
+                "issues": "https://github.com/easytransac/easytransac-sdk-php/issues",
+                "source": "https://github.com/easytransac/easytransac-sdk-php/tree/v2.4.0"
+            },
+            "time": "2026-12-14T21:59:14+00:00"
+        },
+        {
+            "name": "easytransac/ecommerce-php",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/easytransac/easytransac-ecommerce-php.git",
+                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/easytransac/easytransac-ecommerce-php/zipball/300801b916a221197ce7e6006c2910135f4ecc0a",
+                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a",
+                "shasum": ""
+            },
+            "require": {
+                "easytransac/easytransac-sdk-php": "^2.4.0",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.6"
+            },
+            "default-branch": true,
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "EasyTransac\\Commerce\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "EasyTransac\\Commerce\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Payment logic shared by the EasyTransac e-commerce modules (WooCommerce, PrestaShop, OpenCart): signed notifications, order state machine, payment pages, refunds",
+            "homepage": "https://github.com/easytransac/easytransac-ecommerce-php",
+            "keywords": [
+                "e-commerce",
+                "easytransac",
+                "opencart",
+                "payment",
+                "prestashop",
+                "woocommerce"
+            ],
+            "support": {
+                "source": "https://github.com/easytransac/easytransac-ecommerce-php/tree/main",
+                "issues": "https://github.com/easytransac/easytransac-ecommerce-php/issues"
+            },
+            "time": "2026-12-15T11:43:10+00:00"
+        },
+        {
+            "name": "easytransac/opencart-common",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "../common",
+                "reference": "9ebbe44bdf9497d4f58259a08549fcac864f69c3"
+            },
+            "require": {
+                "easytransac/ecommerce-php": "dev-main",
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "EasyTransac\\OpenCart\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "description": "EasyTransac payment logic shared by the OpenCart 3 and 4 extensions",
+            "transport-options": {
+                "symlink": false,
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "easytransac/ecommerce-php": 20
+    },
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {
+        "php": ">=8.0"
+    },
+    "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.0.30"
+    },
+    "plugin-api-version": "2.9.0"
+}

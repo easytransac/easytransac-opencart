@@ -93,6 +93,19 @@ final class Platform implements Backend
         return $this->registry->get('db');
     }
 
+    public function sync(int $orderId): ?string
+    {
+        if (!$this->admin) {
+            $this->flow()->refresh($orderId);
+
+            return null;
+        }
+        // EASYTRANSAC_CATALOG_URL: acceptance tests only, when the shop URL does not resolve from the server itself.
+        $catalog = defined('EASYTRANSAC_CATALOG_URL') ? EASYTRANSAC_CATALOG_URL : (defined('HTTPS_CATALOG') ? HTTPS_CATALOG : HTTP_CATALOG);
+
+        return Flow::requestSync($catalog, self::ROUTE . '/sync', $orderId, (string) $this->settings()->get('secret'));
+    }
+
     public function orderKey(int $orderId): string
     {
         return Flow::orderKey($orderId, (string) $this->settings()->get('secret'));

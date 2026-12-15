@@ -2,8 +2,8 @@
   <p><strong>{{ text_choose }}</strong></p>
   {% for option in options %}
     <div class="radio">
-      <label><input type="radio" name="option" value="{{ option.code }}"{% if loop.first %} checked{% endif %}> {{ option.name }}</label>
-      {% if option.info %}<div class="help-block" style="margin:0 0 0 20px">{{ option.info }}</div>{% endif %}
+      <label><input type="radio" name="option" value="{{ option.code }}"{% if loop.first %} checked{% endif %}> <img src="{{ option.logo }}" alt="" width="36" height="24" style="vertical-align:middle;margin-right:4px"> <strong>{{ option.name }}</strong></label>
+      {% if option.info %}<div class="help-block" style="margin:0 0 0 62px">{{ option.info }}</div>{% endif %}
     </div>
   {% endfor %}
   {% if cards %}

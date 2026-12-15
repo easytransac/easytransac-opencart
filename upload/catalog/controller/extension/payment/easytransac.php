@@ -22,7 +22,8 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 		$data['options'] = array();
 
 		foreach ($platform->flow()->options($order['currency_code'], $total) as $code => $option) {
-			$item = array('code' => $code, 'name' => $option['installments'] ? sprintf($this->language->get('text_installments'), $option['installments']) : $this->language->get('text_' . $code), 'info' => '');
+			$logos = array('sepa' => 'sepa', 'pbb' => 'bank');
+			$item = array('logo' => 'catalog/view/theme/default/image/payment/easytransac/' . (isset($logos[$code]) ? $logos[$code] : 'card') . '.svg', 'code' => $code, 'name' => $option['installments'] ? sprintf($this->language->get('text_installments'), $option['installments']) : $this->language->get('text_' . $code), 'info' => '');
 
 			if ($option['installments']) {
 				$schedule = Flow::schedule($total, $option['installments']);
@@ -70,6 +71,9 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 
 			if (isset($result['error'])) {
 				$json['error'] = $this->language->get('error_' . $result['error']);
+				if ($result['error'] === 'order') {
+					unset($this->session->data['order_id']);
+				}
 			} elseif (isset($result['dropin'])) {
 				$this->session->data['easytransac_dropin'] = $result['dropin'] + array('order_id' => $order_id);
 				$json['redirect'] = $this->link(Platform::ROUTE . '/dropin', 'order_id=' . $order_id . '&key=' . $key);
@@ -189,6 +193,22 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 		$key = isset($this->request->get['key']) ? (string)$this->request->get['key'] : '';
 
 		return $order_id > 0 && hash_equals((new Platform($this->registry, false))->orderKey($order_id), $key) ? $order_id : 0;
+	}
+
+	/**
+	 * Admin request (signed with the shop secret) to re-read and apply the transaction of an order.
+	 */
+	public function sync() {
+		$platform = new Platform($this->registry, false);
+		$order_id = isset($this->request->post['order_id']) ? (int)$this->request->post['order_id'] : 0;
+		$valid = $this->request->server['REQUEST_METHOD'] === 'POST' && \EasyTransac\OpenCart\Flow::validSync($order_id, isset($this->request->post['time']) ? (int)$this->request->post['time'] : 0, isset($this->request->post['signature']) ? (string)$this->request->post['signature'] : '', (string)$platform->settings()->get('secret'));
+
+		if ($valid) {
+			$platform->sync($order_id);
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($valid ? array('success' => 1) : array('error' => 'forbidden')));
 	}
 
 	/**

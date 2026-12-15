@@ -170,7 +170,7 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 			} elseif ($action === 'stop') {
 				$error = $flow->stopPlan($order_id);
 			} elseif ($action === 'refresh') {
-				$flow->refresh($order_id);
+				$error = (new Platform($this->registry, true))->sync($order_id);
 			}
 
 			if ($error !== null) {
@@ -213,6 +213,11 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 
 		if (empty($values['payment_easytransac_secret'])) {
 			$values['payment_easytransac_secret'] = bin2hex(random_bytes(16));
+		}
+
+		// Payments to check by hand get their own status, not the one of orders awaiting payment.
+		if (empty($values['payment_easytransac_review_status_id']) || $values['payment_easytransac_review_status_id'] == $values['payment_easytransac_pending_status_id']) {
+			$values['payment_easytransac_review_status_id'] = (new PaymentStore($this->db))->reviewStatusId();
 		}
 
 		$values['payment_easytransac_version'] = self::VERSION;

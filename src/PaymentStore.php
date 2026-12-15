@@ -54,7 +54,12 @@ final class PaymentStore
     public function migrate(): void
     {
         $p = DB_PREFIX;
-        $this->db->query("DROP TABLE IF EXISTS `{$p}easytransac_customer`");
+        // Detected from the table, not from the settings: they are gone when 1.x was uninstalled before the update.
+        $legacy = $this->db->query("SHOW TABLES LIKE '{$p}easytransac_customer'")->num_rows
+            && $this->db->query("SHOW COLUMNS FROM `{$p}easytransac_customer` LIKE 'easytransac_customer_id'")->num_rows;
+        if ($legacy) {
+            $this->db->query("DROP TABLE `{$p}easytransac_customer`");
+        }
         foreach (self::schema() as $sql) {
             $this->db->query($sql);
         }

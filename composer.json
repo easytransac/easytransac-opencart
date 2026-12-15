@@ -4,6 +4,19 @@
     "type": "library",
     "version": "1.0.0",
     "license": "GPL-3.0-or-later",
-    "require": {"php": ">=7.4", "easytransac/commerce-core": "*"},
-    "autoload": {"psr-4": {"EasyTransac\\OpenCart\\": "src/"}}
+    "require": {
+        "php": ">=7.4",
+        "easytransac/ecommerce-php": "dev-main"
+    },
+    "autoload": {
+        "psr-4": {
+            "EasyTransac\\OpenCart\\": "src/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/easytransac/easytransac-ecommerce-php"
+        }
+    ]
 }

@@ -4,43 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12db64d149db6e9b8e00f8e042565931",
+    "content-hash": "db3ba8bc3b87b0cc30ad0b5f37fb2b73",
     "packages": [
-        {
-            "name": "easytransac/commerce-core",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "../core",
-                "reference": "4289b88ab0f5e6ccbd4eb342ff3d08e1a967fe42"
-            },
-            "require": {
-                "easytransac/easytransac-sdk-php": "^2.4.0",
-                "php": ">=7.4"
-            },
-            "require-dev": {
-                "phpunit/phpunit": "^9.6"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "EasyTransac\\Commerce\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "EasyTransac\\Commerce\\Tests\\": "tests/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Platform-agnostic payment logic shared by the EasyTransac e-commerce modules",
-            "transport-options": {
-                "symlink": false,
-                "relative": true
-            }
-        },
         {
             "name": "easytransac/easytransac-sdk-php",
             "version": "v2.4.0",
@@ -93,15 +58,67 @@
             "time": "2026-12-14T21:59:14+00:00"
         },
         {
+            "name": "easytransac/ecommerce-php",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/easytransac/easytransac-ecommerce-php.git",
+                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/easytransac/easytransac-ecommerce-php/zipball/300801b916a221197ce7e6006c2910135f4ecc0a",
+                "reference": "300801b916a221197ce7e6006c2910135f4ecc0a",
+                "shasum": ""
+            },
+            "require": {
+                "easytransac/easytransac-sdk-php": "^2.4.0",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9.6"
+            },
+            "default-branch": true,
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "EasyTransac\\Commerce\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "EasyTransac\\Commerce\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Payment logic shared by the EasyTransac e-commerce modules (WooCommerce, PrestaShop, OpenCart): signed notifications, order state machine, payment pages, refunds",
+            "homepage": "https://github.com/easytransac/easytransac-ecommerce-php",
+            "keywords": [
+                "e-commerce",
+                "easytransac",
+                "opencart",
+                "payment",
+                "prestashop",
+                "woocommerce"
+            ],
+            "support": {
+                "source": "https://github.com/easytransac/easytransac-ecommerce-php/tree/main",
+                "issues": "https://github.com/easytransac/easytransac-ecommerce-php/issues"
+            },
+            "time": "2026-12-15T11:43:10+00:00"
+        },
+        {
             "name": "easytransac/opencart-common",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
-                "url": "../opencart-common",
-                "reference": "863326f91b096bfff6ef2277bbfc067dc4095c98"
+                "url": "../common",
+                "reference": "9ebbe44bdf9497d4f58259a08549fcac864f69c3"
             },
             "require": {
-                "easytransac/commerce-core": "*",
+                "easytransac/ecommerce-php": "dev-main",
                 "php": ">=7.4"
             },
             "type": "library",
@@ -123,7 +140,9 @@
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "easytransac/ecommerce-php": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

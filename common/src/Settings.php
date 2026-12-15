@@ -163,12 +163,14 @@ final class Settings
         $get = function ($key) use ($old) {
             return $old[self::PREFIX . $key] ?? null;
         };
-        $sandbox = in_array($get('card_environment'), ['sandbox', 'test'], true) && $get('card_integration') === 'dropin';
+        // 1.x used the Drop-in unless "redirect" was chosen, and its live card key when no test key was set.
+        $dropin = strtolower(trim((string) $get('card_integration'))) !== 'redirect';
+        $sandbox = in_array($get('card_environment'), ['sandbox', 'test'], true) && $dropin;
         $new['environment'] = $sandbox ? 'sandbox' : 'production';
-        $new['card_key'] = (string) ($sandbox ? $get('card_api_key_test') : $get('card_api_key_live'));
+        $new['card_key'] = (string) ($sandbox && (string) $get('card_api_key_test') !== '' ? $get('card_api_key_test') : $get('card_api_key_live'));
         $new['sepa_key'] = (string) $get('sepa_api_key_live');
         $new['pbb_key'] = (string) $get('pbb_api_key_live');
-        $new['integration'] = $get('card_integration') === 'dropin' ? 'dropin' : 'redirect';
+        $new['integration'] = $dropin ? 'dropin' : 'redirect';
         foreach (['status', 'enable_card', 'enable_sepa', 'enable_pbb', 'apple_pay', 'google_pay', 'one_click', 'debug', 'sort_order',
             'failed_status_id', 'canceled_status_id', 'refunded_status_id'] as $key) {
             if ($get($key) !== null) {

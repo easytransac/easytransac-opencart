@@ -24,7 +24,7 @@
     </div>
     {% if history %}
       <table class="table table-sm mt-3"><tbody>
-        {% for h in history %}<tr><td class="text-nowrap">{{ h.date_added }}</td><td>{{ h.comment }}</td></tr>{% endfor %}
+        {% for h in history %}<tr><td class="text-nowrap">{{ h.date_added }}</td><td>{{ h.comment|e }}</td></tr>{% endfor %}
       </tbody></table>
     {% endif %}
   </div>

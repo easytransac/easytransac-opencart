@@ -122,7 +122,8 @@ final class PaymentStore
     public function adopt(int $orderId, int $amountCents, string $currency, string $status): array
     {
         $legacy = $this->db->query("SHOW TABLES LIKE '" . $this->db->escape(DB_PREFIX . 'easytransac_transaction') . "'")->num_rows
-            ? $this->db->query('SELECT `tid` FROM `' . DB_PREFIX . 'easytransac_transaction` WHERE `order_id` = ' . $orderId . ' ORDER BY 1 DESC LIMIT 1')->row
+            ? $this->db->query('SELECT `tid` FROM `' . DB_PREFIX . 'easytransac_transaction` WHERE `order_id` = ' . $orderId . ' AND `tid` <> \'\''
+                . ' ORDER BY `status` IN (\'captured\', \'success\', \'paid\', \'approved\', \'refunded\') DESC, `easytransac_transaction_id` DESC LIMIT 1')->row
             : [];
         $now = date('Y-m-d H:i:s');
         $this->db->query('INSERT IGNORE INTO `' . DB_PREFIX . 'easytransac_payment` SET ' . $this->assignments([

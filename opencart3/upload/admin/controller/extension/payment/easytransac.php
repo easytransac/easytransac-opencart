@@ -185,7 +185,9 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 	}
 
 	public function install() {
-		$this->upgrade();
+		if ($this->user->hasPermission('modify', 'extension/extension/payment')) {
+			$this->upgrade();
+		}
 	}
 
 	/**
@@ -263,6 +265,9 @@ class ControllerExtensionPaymentEasytransac extends Controller {
 	}
 
 	public function uninstall() {
+		if (!$this->user->hasPermission('modify', 'extension/extension/payment')) {
+			return;
+		}
 		// Payment tables are kept: they link orders to their transactions.
 		$this->load->model('setting/setting');
 		$this->model_setting_setting->deleteSetting('payment_easytransac');

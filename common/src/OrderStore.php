@@ -76,10 +76,10 @@ final class OrderStore implements OrderStoreInterface
         $settles = in_array($decision->action, [Decision::MARK_PAID, Decision::MARK_PENDING, Decision::REVIEW], true);
 
         if (!self::isOurs($order)) {
-            // The customer chose another payment method after starting this payment: the order status is left alone.
+            // The customer chose another payment method after starting this payment: the money must be refunded.
             if ($settles) {
                 $this->payments->update($orderId, ['tid' => $event->tid, 'status' => 'review']);
-                $this->backend->addHistory($orderId, $current, 'EasyTransac, to review: payment received while the order uses another payment method (' . $label . ')');
+                $this->backend->addHistory($orderId, (int) $this->settings->get('review_status_id'), 'EasyTransac, to review: payment received while the order uses another payment method, refund it (' . $label . ')');
             } elseif ($decision->action !== Decision::NOTE) {
                 $this->backend->addHistory($orderId, $current, 'EasyTransac: ' . $decision->action . ' for a payment the order no longer uses (' . $label . ')');
             }
@@ -127,7 +127,8 @@ final class OrderStore implements OrderStoreInterface
             case Decision::REVIEW:
                 $comment = 'EasyTransac, to review: ' . $decision->reason . ' (' . $label . ')';
                 if (in_array($view->state, [OrderState::PAID, OrderState::REFUNDED], true)) {
-                    $this->backend->addHistory($orderId, $current, $comment);
+                    // The row keeps the settled payment; the order is shown for review (reversal, second payment).
+                    $this->backend->addHistory($orderId, (int) $this->settings->get('review_status_id'), $comment);
                 } else {
                     $this->payments->update($orderId, ['tid' => $event->tid, 'status' => 'review']);
                     $this->backend->addHistory($orderId, (int) $this->settings->get('review_status_id'), $comment);
@@ -214,7 +215,7 @@ final class OrderStore implements OrderStoreInterface
     private function rememberClient(array $order, Event $event): void
     {
         $customerId = (int) $order['customer_id'];
-        if ($customerId <= 0 || $event->clientId === '' || $event->operationType !== PaymentRequest::CARD) {
+        if ($customerId <= 0 || (string) $event->clientId === '' || $event->operationType !== PaymentRequest::CARD) {
             return;
         }
         $this->payments->saveClientId($customerId, $event->clientId);

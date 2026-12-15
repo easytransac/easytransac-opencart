@@ -325,7 +325,10 @@ final class Flow
             return 'No EasyTransac transaction for this order';
         }
         $summary = $this->summary($orderId);
-        if ($summary['plan_kind'] !== 'single' && !$row['plan_stopped'] && $cents >= Money::toCents($summary['refundable'])) {
+        if ($cents <= 0 || $cents > Money::toCents($summary['refundable'])) {
+            return 'Invalid refund amount';
+        }
+        if ($summary['plan_kind'] !== 'single' && !$row['plan_stopped'] && $cents === Money::toCents($summary['refundable'])) {
             // Refunding everything collected so far: the next scheduled payments are stopped first.
             $error = $this->stopPlan($orderId);
             if ($error !== null) {
@@ -336,7 +339,7 @@ final class Flow
         try {
             $result = (new RefundService($gateway))->refund((string) $row['tid'], $cents, Money::toCents($summary['paid']), (int) $row['refunded_cents']);
         } catch (InvalidArgumentException $e) {
-            return 'Invalid refund amount';
+            return $e->getMessage();
         }
         if (!$result->success) {
             return $result->transportError ? 'No answer from EasyTransac: check the transaction before trying again' : 'Refused by EasyTransac: ' . $result->errorMessage;

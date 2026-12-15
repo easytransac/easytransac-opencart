@@ -97,6 +97,8 @@ final class Flow
         $method = $options[$option]['method'];
         $count = $options[$option]['installments'];
 
+        // OpenCart 4 asks for no payment address by default: the shipping one is then the only one.
+        $address = trim((string) $order['payment_address_1']) === '' && trim((string) ($order['shipping_address_1'] ?? '')) !== '' ? 'shipping_' : 'payment_';
         try {
             $request = new PaymentRequest(
                 (string) $orderId,
@@ -106,10 +108,10 @@ final class Flow
                     'email' => $order['email'],
                     'firstname' => $order['payment_firstname'] ?: $order['firstname'],
                     'lastname' => $order['payment_lastname'] ?: $order['lastname'],
-                    'address' => trim($order['payment_address_1'] . ' ' . $order['payment_address_2']),
-                    'zipCode' => $order['payment_postcode'],
-                    'city' => $order['payment_city'],
-                    'country' => $order['payment_iso_code_2'] ?: ($order['shipping_iso_code_2'] ?? ''),
+                    'address' => trim($order[$address . 'address_1'] . ' ' . $order[$address . 'address_2']),
+                    'zipCode' => $order[$address . 'postcode'],
+                    'city' => $order[$address . 'city'],
+                    'country' => ($order[$address . 'iso_code_2'] ?? '') ?: (($order['payment_iso_code_2'] ?? '') ?: ($order['shipping_iso_code_2'] ?? '')),
                     'phone' => $order['telephone'],
                 ]),
                 ClientIp::fromServer($_SERVER, $this->settings->flag('trust_proxy')),

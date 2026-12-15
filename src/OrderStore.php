@@ -208,12 +208,13 @@ final class OrderStore implements OrderStoreInterface
     }
 
     /**
-     * The customer id at EasyTransac lists saved cards: kept for registered customers, after a card payment, never replaced.
+     * The customer id at EasyTransac lists saved cards: kept for registered customers after a card payment, and replaced by the
+     * latest one so that an id from another environment (sandbox, then live) does not stay.
      */
     private function rememberClient(array $order, Event $event): void
     {
         $customerId = (int) $order['customer_id'];
-        if ($customerId <= 0 || $event->clientId === '' || $event->operationType !== PaymentRequest::CARD || $this->payments->clientId($customerId) !== null) {
+        if ($customerId <= 0 || $event->clientId === '' || $event->operationType !== PaymentRequest::CARD) {
             return;
         }
         $this->payments->saveClientId($customerId, $event->clientId);
